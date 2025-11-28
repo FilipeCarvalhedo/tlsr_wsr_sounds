@@ -1,55 +1,86 @@
-# Exemplo de Som WTN6170 para Telink TLSR8258
+# WTN6170 Sound Example for Telink TLSR8258
 
-Este projeto demonstra como usar o chip de som WTN6170 com o microcontrolador Telink TLSR8258.
+This project demonstrates how to use the WTN6170 sound chip with the Telink TLSR8258 microcontroller.
 
-## Estrutura do Projeto
+## Project Structure
 
 ```
 testsound/
-├── sdk/                    -> SDK Telink_825X_SDK (incluída)
+├── sdk/                    -> Telink_825X_SDK (included)
 ├── sound/
-│   ├── sound_wtn6170.c     -> Driver do WTN6170
-│   └── sound_wtn6170.h     -> Header do driver
-├── app_config.h            -> Configurações do projeto
-├── main.c                  -> Exemplo de uso
-├── makefile                -> Makefile principal
-├── project.mk              -> Configuração de objetos
-└── README.md               -> Este arquivo
+│   ├── sound_wtn6170.c     -> WTN6170 driver
+│   └── sound_wtn6170.h     -> Driver header
+├── tools/
+│   └── telink_burn_tool/   -> USB flashing tool
+├── app_config.h            -> Project configuration
+├── main.c                  -> Usage example
+├── makefile                -> Main makefile
+├── project.mk              -> Object files configuration
+├── install_deps.sh         -> Linux dependency installer
+├── install_deps.bat        -> Windows dependency installer
+└── README.md               -> This file
 ```
 
-## Pré-requisitos
+## Prerequisites
 
-1. **Toolchain TC32**: Compilador para chips Telink
+1. **TC32 Toolchain**: Compiler for Telink chips
    - Download: [Telink Wiki](http://wiki.telink-semi.cn/wiki/IDE-and-Tools/Burning-and-Debugging-Tools-for-all-Series/)
-   - Adicione ao PATH: `export PATH=$PATH:/caminho/para/tc32/bin`
 
-2. **SDK do Telink**: Já incluída na pasta `sdk/`
+2. **Telink SDK**: Already included in `sdk/` folder
 
-3. **Python** (para ferramentas de gravação)
+3. **Make**: Build tool
 
-## Configuração
+4. **Python + pyusb** (for flashing tools, Linux only)
 
-### 1. Configurar os pinos (se necessário)
+## Quick Install
 
-Edite `sound/sound_wtn6170.h` para ajustar os pinos conforme sua placa:
+### Linux
+
+```bash
+chmod +x install_deps.sh
+./install_deps.sh
+```
+
+### Windows
+
+Right-click `install_deps.bat` and select "Run as administrator"
+
+## Configuration
+
+### 1. Configure GPIO pins (if needed)
+
+Edit `sound/sound_wtn6170.h` to adjust pins for your board:
 
 ```c
-// Pino de dados do WTN6170
+// WTN6170 data pin
 #define SOUND_PIN_DATA      GPIO_PB4
 
-// Pino de busy do WTN6170  
+// WTN6170 busy pin
 #define SOUND_PIN_BUSY      GPIO_PB5
 ```
 
-### 3. Configurar LED de status (opcional)
+### 2. Configure status LED (optional)
 
-Edite `main.c` para ajustar o pino do LED:
+Edit `main.c` to adjust the LED pin:
 
 ```c
 #define LED_PIN     GPIO_PC2
 ```
 
-## Compilação
+### 3. Select operation mode
+
+Edit `main.c` to select the desired mode:
+
+```c
+#define MODE_DEMO_SOUNDS        0   // Play predefined sounds in loop
+#define MODE_SCAN_SEQ           1   // Scan from 0 to end value
+#define MODE_SINGLE_SOUND       2   // Play a single specific sound
+
+// Select mode here:
+#define SOUND_MODE              MODE_SINGLE_SOUND
+```
+
+## Building
 
 ```bash
 cd testsound
@@ -57,124 +88,127 @@ make clean
 make
 ```
 
-O firmware será gerado em `out/testsound.bin`
+Firmware will be generated at `out/testsound.bin`
 
-## Gravação via USB
+## Flashing via USB (Linux)
 
-O projeto inclui uma ferramenta de gravação via USB na pasta `tools/telink_burn_tool`.
+The project includes a USB flashing tool in `tools/telink_burn_tool`.
 
-### Pré-requisitos
+### Prerequisites
 
 ```bash
 pip install pyusb
 ```
 
-### Comandos disponíveis
+### Available commands
 
 ```bash
-# Ver ajuda
+# Show help
 make help
 
-# Compilar e gravar
+# Compile and flash
 make flash
 
-# Apagar tudo e gravar
+# Erase all and flash
 make flash_full
 
-# Apenas apagar a flash
+# Erase flash only
 make erase
 
-# Apenas ativar o dispositivo
+# Activate device
 make activate
 
-# Resetar o dispositivo
+# Reset device
 make reset
 
-# Ler flash para arquivo
+# Read flash to file
 make read_flash
 ```
 
-### Permissões USB (Linux)
+### USB Permissions (Linux)
 
-Se tiver problemas de permissão, crie uma regra udev:
+If you have permission issues, create a udev rule:
 
 ```bash
 sudo nano /etc/udev/rules.d/99-telink.rules
 ```
 
-Adicione:
+Add:
 ```
 SUBSYSTEM=="usb", ATTR{idVendor}=="248a", MODE="0666"
 ```
 
-Recarregue:
+Reload:
 ```bash
 sudo udevadm control --reload-rules
 sudo udevadm trigger
 ```
 
-## Conexões do Hardware
+## Hardware Connections
 
 ```
 TLSR8258          WTN6170
 ---------         --------
 PB4 (DATA)   -->  DATA
-PB5 (BUSY)   -->  (opcional, para controle)
+PB5 (BUSY)   -->  (optional)
 GND          -->  GND
 VCC (3.3V)   -->  VCC
 ```
 
-**IMPORTANTE**: O WTN6170 geralmente opera com 3.3V. Verifique o datasheet do seu módulo.
+**IMPORTANT**: WTN6170 typically operates at 3.3V. Check your module's datasheet.
 
-## Sons Disponíveis
+## Available Sounds
 
-| Enum                      | Descrição           |
+| Enum                      | Description         |
 |---------------------------|---------------------|
-| SOUND_PLAY_WATER          | Som de água         |
-| SOUND_PLAY_ERROR          | Som de erro         |
-| SOUND_PLAY_EMERGENCY      | Som de emergência   |
-| SOUND_PLAY_NOTIFICATION   | Notificação         |
-| SOUND_PLAY_HIGH_BIP       | Bip alto            |
-| SOUND_PLAY_RIGHT_PASSED   | Passou correto      |
-| SOUND_PLAY_LOW_BATTERY    | Bateria baixa       |
+| SOUND_PLAY_WATER          | Water sound         |
+| SOUND_PLAY_ERROR          | Error sound         |
+| SOUND_PLAY_EMERGENCY      | Emergency sound     |
+| SOUND_PLAY_NOTIFICATION   | Notification        |
+| SOUND_PLAY_HIGH_BIP       | High beep           |
+| SOUND_PLAY_RIGHT_PASSED   | Success/passed      |
+| SOUND_PLAY_LOW_BATTERY    | Low battery         |
 
 ## API
 
 ```c
-// Inicializa o módulo de som
+// Initialize sound module
 uint32_t sound_init(void);
 
-// Toca um som
+// Play a sound
 uint32_t sound_play(sound_play_e play);
 
-// Para o som atual
+// Stop current sound
 uint32_t sound_stop(void);
 
-// Ajusta volume (0-7)
+// Set volume (0-7)
 uint32_t sound_volume(sound_volume_e volume);
+
+// Send raw command (0-255)
+uint32_t sound_send(uint8_t record);
 ```
 
-## Exemplo de Uso
+## Usage Example
 
 ```c
 #include "sound/sound_wtn6170.h"
 
 void user_init(void)
 {
-    // Inicializa
+    // Initialize
     sound_init();
     
-    // Define volume
+    // Set volume
     sound_volume(SOUND_VOLUME_5);
 }
 
 void main_loop(void)
 {
-    // Toca notificação
+    // Play notification
     sound_play(SOUND_PLAY_NOTIFICATION);
     sleep_ms(1000);
     
-    // Toca bip
+    // Play beep
     sound_play(SOUND_PLAY_HIGH_BIP);
     sleep_ms(500);
 }
@@ -182,13 +216,12 @@ void main_loop(void)
 
 ## Troubleshooting
 
-1. **Erro "SDK not found"**: Verifique se o link simbólico `sdk` está correto
-2. **Erro de compilação**: Certifique-se que tc32-elf-gcc está no PATH
-3. **Som não toca**: Verifique as conexões e os pinos configurados
-4. **Volume muito baixo**: Use `sound_volume(SOUND_VOLUME_7)` para volume máximo
+1. **"SDK not found" error**: Check if `sdk/` folder exists and contains the SDK
+2. **Compilation error**: Make sure tc32-elf-gcc is in PATH
+3. **No sound playing**: Check hardware connections and configured pins
+4. **Volume too low**: Use `sound_volume(SOUND_VOLUME_7)` for maximum volume
+5. **USB access denied (Linux)**: Set up udev rules or run with sudo
 
-## Licença
+## License
 
-Este código é baseado no driver original do projeto LoopKey e na SDK da Telink Semiconductor.
-
-# tlsr_wsr_sounds
+This code is based on the original driver from the LoopKey project and the Telink Semiconductor SDK.
