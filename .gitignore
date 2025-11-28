@@ -1,0 +1,36 @@
+# Build output
+out/
+*.o
+*.elf
+*.bin
+*.lst
+*.hex
+*.map
+
+# SDK (included separately or too large)
+sdk/
+
+# Tools (can be downloaded separately)
+tools/
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+
+# IDE files
+.vscode/
+.idea/
+*.code-workspace
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Backup files
+*~
+*.bak
+*.swp
+*.swo
+
